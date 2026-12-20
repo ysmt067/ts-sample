@@ -4,7 +4,7 @@
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
 	"private": false,
-	"description": "ユーザー登録・取得のドメイン（業務ルールと統一エラー仕様）。api-styles と pubsub で共有する",
+	"description": "ユーザー登録・取得のドメイン（業務ルールと統一エラー仕様）。api-styles・pubsub・cloud-tasks で共有する",
 	"packageManager": "pnpm@10.8.0",
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
