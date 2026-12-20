@@ -121,21 +121,24 @@ async function probeRetry() {
 	};
 }
 
-/** 2. maxRetryDuration: 期限を過ぎたら試行回数が残っていても止まるか */
+/**
+ * 2. maxRetryDuration: 本物は maxAttempts と maxRetryDuration の「両方」を満たすまで再試行する。
+ * 回数（2回）を使い切った後も、期限（4秒）までは再試行が続くか
+ */
 async function probeMaxRetryDuration() {
 	const queue = await createQueue('duration', {
 		retryConfig: {
-			maxAttempts: 20,
-			maxRetryDuration: { seconds: 2 },
+			maxAttempts: 2,
+			maxRetryDuration: { seconds: 4 },
 			minBackoff: { seconds: 1 },
 			maxBackoff: { seconds: 1 },
 		},
 	});
 	responders.set('/duration', () => 503);
 	await client.createTask({ parent: queue, task: httpTask('/duration') });
-	await sleep(6_000);
+	await sleep(8_000);
 	return {
-		'6秒間の試行回数（maxRetryDuration: 2s, 間隔 1s）':
+		'8秒間の試行回数（maxAttempts: 2, maxRetryDuration: 4s, 間隔 1s）':
 			received.get('/duration')?.length,
 	};
 }
