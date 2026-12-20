@@ -7,15 +7,21 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
 		"lint": "echo 'No lint configured'",
-		"test": "vitest --passWithNoTests",
+		"test": "vitest",
 		"probe:emulator": "tsx src/cli/probe-emulator.ts"
 	},
-	"keywords": ["gcp", "cloud-tasks", "retry"],
+	"keywords": [
+		"gcp",
+		"cloud-tasks",
+		"retry"
+	],
 	"author": "ysmt",
 	"license": "ISC",
 	"dependencies": {
 		"@google-cloud/tasks": "^7.4.1",
-		"@grpc/grpc-js": "^1.14.5"
+		"@grpc/grpc-js": "^1.14.5",
+		"@ts-sample/user-domain": "workspace:*",
+		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",

@@ -153,6 +153,12 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.5
         version: 1.14.5
+      '@ts-sample/user-domain':
+        specifier: workspace:*
+        version: link:../shared/user-domain
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
