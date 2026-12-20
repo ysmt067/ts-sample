@@ -1,0 +1,26 @@
+{
+	"name": "@ts-sample/cloud-tasks",
+	"version": "0.1.0",
+	"private": false,
+	"description": "Google Cloud Tasks の技術検証（HTTP タスク、失敗時のリトライ、遅延実行と取り消し）",
+	"packageManager": "pnpm@10.8.0",
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"lint": "echo 'No lint configured'",
+		"test": "vitest --passWithNoTests",
+		"probe:emulator": "tsx src/cli/probe-emulator.ts"
+	},
+	"keywords": ["gcp", "cloud-tasks", "retry"],
+	"author": "ysmt",
+	"license": "ISC",
+	"dependencies": {
+		"@google-cloud/tasks": "^7.4.1",
+		"@grpc/grpc-js": "^1.14.5"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"tsx": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

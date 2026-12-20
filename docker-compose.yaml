@@ -50,6 +50,18 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
 
+  # Cloud Tasks エミュレーター（packages/cloud-tasks で使う）。CLOUD_TASKS_EMULATOR_HOST=localhost:8123 で接続する
+  # Google 公式のエミュレーターはないため、コミュニティ製（https://github.com/aertje/cloud-tasks-emulator）を使う
+  cloud-tasks-emulator:
+    image: ghcr.io/aertje/cloud-tasks-emulator:1.2.0
+    container_name: ts-sample-cloud-tasks-emulator
+    command: -host 0.0.0.0 -port 8123
+    ports:
+      - 8123:8123
+    # タスクの宛先としてホスト上のサーバー（http://host.docker.internal:8080）に届くようにする
+    extra_hosts:
+      - host.docker.internal:host-gateway
+
 volumes:
   db-store:
   es-data:
