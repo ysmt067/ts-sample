@@ -153,9 +153,15 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.5
         version: 1.14.5
+      '@hono/node-server':
+        specifier: ^2.1.1
+        version: 2.1.1(hono@4.13.9)
       '@ts-sample/user-domain':
         specifier: workspace:*
         version: link:../shared/user-domain
+      hono:
+        specifier: ^4.13.9
+        version: 4.13.9
       zod:
         specifier: 'catalog:'
         version: 3.25.76

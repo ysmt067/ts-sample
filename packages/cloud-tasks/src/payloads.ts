@@ -8,17 +8,24 @@ import { z } from 'zod';
  * 「積むときに作る」「受けたときに検証する」の両方をこのファイルに寄せる。
  */
 
+const UserSchema = z.object({
+	id: z.string(),
+	email: z.string(),
+	name: z.string(),
+});
+
 /** welcome-mail キュー: 登録直後にウェルカムメールを送る */
 export const WelcomeMailPayloadSchema = z.object({
-	user: z.object({ id: z.string(), email: z.string(), name: z.string() }),
-	/** タスクを積んだ時刻（ログと、再試行の期限の目安に使う） */
+	user: UserSchema,
+	/** タスクを積んだ時刻（ログに残す） */
 	enqueuedAt: z.string().datetime(),
 });
 export type WelcomeMailPayload = z.infer<typeof WelcomeMailPayloadSchema>;
 
 /** reminder キュー: 一定時間後に、プロフィールが未入力ならリマインドする */
 export const ProfileReminderPayloadSchema = z.object({
-	userId: z.string(),
+	/** 宛先。実行時にユーザーを引き直さなくて済むように、積むときに入れておく */
+	user: UserSchema,
 	enqueuedAt: z.string().datetime(),
 });
 export type ProfileReminderPayload = z.infer<
@@ -36,10 +43,13 @@ export function createWelcomeMailPayload(
 }
 
 export function createProfileReminderPayload(
-	userId: string,
+	user: User,
 	now = new Date(),
 ): ProfileReminderPayload {
-	return { userId, enqueuedAt: now.toISOString() };
+	return {
+		user: { id: user.id, email: user.email, name: user.name },
+		enqueuedAt: now.toISOString(),
+	};
 }
 
 export type DecodeResult<T> =
