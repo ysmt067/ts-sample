@@ -10,7 +10,7 @@ import {
 	createWelcomeMailPayload,
 } from './payloads';
 import { type Logger, type TaskRoute, processTask } from './process-task';
-import { queueDefinitions } from './queues';
+import { type QueueDefinitions, queueDefinitions } from './queues';
 import type { FailedTaskStore, Mailer, ProfileStore } from './services';
 import type { TaskQueue } from './task-queue';
 
@@ -20,6 +20,8 @@ export type AppDeps = {
 	mailer: Mailer;
 	profiles: ProfileStore;
 	failures: FailedTaskStore;
+	/** キューの定義（ハンドラーのパスと、最後の試行の判断に使う再試行の設定）。積む側と同じものを渡す */
+	queues?: QueueDefinitions;
 	/** リマインダーを実行するまでの秒数（既定は24時間） */
 	reminderDelaySeconds?: number;
 	logger?: Logger;
@@ -49,6 +51,7 @@ const RegisterUserBodySchema = z.object({
 export function createApp(deps: AppDeps) {
 	const app = new Hono();
 	const now = () => deps.now?.() ?? new Date();
+	const queues = deps.queues ?? queueDefinitions;
 
 	app.get('/healthz', (c) => c.text('ok'));
 
@@ -94,14 +97,14 @@ export function createApp(deps: AppDeps) {
 			return c.json({ result: result.kind }, result.status);
 		});
 
-	addTaskRoute(queueDefinitions.welcomeMail.path, {
+	addTaskRoute(queues.welcomeMail.path, {
 		schema: WelcomeMailPayloadSchema,
-		retry: queueDefinitions.welcomeMail.retry,
+		retry: queues.welcomeMail.retry,
 		handle: createWelcomeMailHandler(deps),
 	});
-	addTaskRoute(queueDefinitions.profileReminder.path, {
+	addTaskRoute(queues.profileReminder.path, {
 		schema: ProfileReminderPayloadSchema,
-		retry: queueDefinitions.profileReminder.retry,
+		retry: queues.profileReminder.retry,
 		handle: createProfileReminderHandler(deps),
 	});
 

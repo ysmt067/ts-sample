@@ -109,7 +109,7 @@ export class CloudTasksQueue implements TaskQueue {
 		key: QueueKey,
 		payload: unknown,
 	): protos.google.cloud.tasks.v2.ITask {
-		const definition = queueDefinitions[key];
+		const definition = (this.options.definitions ?? queueDefinitions)[key];
 		const url = new URL(definition.path, this.options.targetBaseUrl).toString();
 		return {
 			httpRequest: {

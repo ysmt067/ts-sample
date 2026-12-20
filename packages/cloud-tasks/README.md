@@ -9,7 +9,7 @@ registerUser ──enqueue──▶ [queue: welcome-mail]  すぐ実行。外部
           どちらも HTTP ターゲット → Hono のハンドラー（Cloud Run 向け）
 ```
 
-> 実装は段階的に進めています。今はエミュレーターの検証、再試行の判断（`src/retry/`）、キューの作成・タスクの投入・HTTP アプリ（`src/app.ts`）まで終わっています。
+> 実装は段階的に進めています。今はエミュレーターの検証、再試行の判断（`src/retry/`）、キューの作成・タスクの投入・HTTP アプリ（`src/app.ts`）、エミュレーターでの結合テスト（`src/emulator.test.ts`）まで終わっています。
 
 ## Pub/Sub（[`../pubsub`](../pubsub)）との違い
 

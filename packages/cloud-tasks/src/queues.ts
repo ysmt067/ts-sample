@@ -11,10 +11,22 @@ import { type RetryPolicy, toRetryConfig } from './retry/retry-policy';
  * 期限も設定すると「回数と期限の両方」を満たすまで再試行が続き、ハンドラーで最後の試行を判断できなくなるため
  * （retry/retry-policy.ts の judgeFinality を参照）。
  */
-export const queueDefinitions = {
+export type QueueDefinition = {
+	id: string;
+	/** タスクの宛先（ハンドラーのパス） */
+	path: string;
+	retry: RetryPolicy;
+	rateLimits: protos.google.cloud.tasks.v2.IRateLimits;
+	/** ハンドラーの応答を待つ時間（HTTP タスクでは 15秒〜30分） */
+	dispatchDeadlineSeconds: number;
+};
+
+export type QueueKey = 'welcomeMail' | 'profileReminder';
+export type QueueDefinitions = Record<QueueKey, QueueDefinition>;
+
+export const queueDefinitions: QueueDefinitions = {
 	welcomeMail: {
 		id: 'welcome-mail',
-		/** タスクの宛先（ハンドラーのパス） */
 		path: '/tasks/welcome-mail',
 		retry: {
 			maxAttempts: 5,
@@ -24,7 +36,6 @@ export const queueDefinitions = {
 			maxRetryDurationSeconds: 0,
 		},
 		rateLimits: { maxDispatchesPerSecond: 5, maxConcurrentDispatches: 10 },
-		/** ハンドラーの応答を待つ時間（HTTP タスクでは 15秒〜30分） */
 		dispatchDeadlineSeconds: 30,
 	},
 	profileReminder: {
@@ -40,24 +51,15 @@ export const queueDefinitions = {
 		rateLimits: { maxDispatchesPerSecond: 10, maxConcurrentDispatches: 10 },
 		dispatchDeadlineSeconds: 30,
 	},
-} as const satisfies Record<
-	string,
-	{
-		id: string;
-		path: string;
-		retry: RetryPolicy;
-		rateLimits: protos.google.cloud.tasks.v2.IRateLimits;
-		dispatchDeadlineSeconds: number;
-	}
->;
-
-export type QueueKey = keyof typeof queueDefinitions;
+};
 
 export type QueueLocation = {
 	projectId: string;
 	location: string;
 	/** キュー名の接頭辞。テストごとに独立したキューを作るのに使う */
 	prefix?: string;
+	/** キューの定義（既定は queueDefinitions。結合テストでは待ち時間を短くしたものを渡す） */
+	definitions?: QueueDefinitions;
 };
 
 /** キューのリソース名（projects/.../locations/.../queues/...） */
@@ -69,7 +71,7 @@ export function queuePath(
 	return client.queuePath(
 		where.projectId,
 		where.location,
-		`${where.prefix ?? ''}${queueDefinitions[key].id}`,
+		`${where.prefix ?? ''}${(where.definitions ?? queueDefinitions)[key].id}`,
 	);
 }
 
@@ -85,8 +87,9 @@ export async function ensureQueues(
 ): Promise<Record<QueueKey, string>> {
 	const parent = client.locationPath(where.projectId, where.location);
 	const names = {} as Record<QueueKey, string>;
-	for (const key of Object.keys(queueDefinitions) as QueueKey[]) {
-		const definition = queueDefinitions[key];
+	const definitions = where.definitions ?? queueDefinitions;
+	for (const key of Object.keys(definitions) as QueueKey[]) {
+		const definition = definitions[key];
 		const name = queuePath(client, where, key);
 		try {
 			await client.createQueue({

@@ -80,15 +80,32 @@ jobs:
           docker run -d --name pubsub-emulator --network host
           gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
           gcloud beta emulators pubsub start --project=demo-project --host-port=0.0.0.0:8085
+      # cloud-tasks の結合テスト用。タスクの宛先（テスト中に localhost で起動するサーバー）に届くよう、
+      # Pub/Sub エミュレーターと同じくホストネットワークで起動する（公式のエミュレーターはないのでコミュニティ製）
+      - name: Start Cloud Tasks emulator
+        run: >-
+          docker run -d --name cloud-tasks-emulator --network host
+          ghcr.io/aertje/cloud-tasks-emulator:1.2.0
+          -host 0.0.0.0 -port 8123
       - name: Build
         run: pnpm $BUILD_FILTER run build
       - name: Wait for Elasticsearch
         run: curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=60s"
       - name: Wait for Pub/Sub emulator
         run: curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8085
+      # gRPC なので curl ではなく、ポートが開くのを待つ
+      - name: Wait for Cloud Tasks emulator
+        run: |
+          for i in $(seq 30); do
+            (echo > /dev/tcp/localhost/8123) 2>/dev/null && exit 0
+            sleep 2
+          done
+          docker logs cloud-tasks-emulator
+          exit 1
       - name: Test
         env:
           PUBSUB_EMULATOR_HOST: localhost:8085
+          CLOUD_TASKS_EMULATOR_HOST: localhost:8123
           # エミュレーター利用時は GCE のメタデータサーバーを探しに行かない
           METADATA_SERVER_DETECTION: none
         run: pnpm $TEST_FILTER run test --run
