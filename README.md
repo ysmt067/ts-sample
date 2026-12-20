@@ -34,7 +34,7 @@ pnpm test
 # 全パッケージのlintを実行
 pnpm lint
 
-# Elasticsearch・データベース・Pub/Sub エミュレーターを起動
+# Elasticsearch・データベース・Pub/Sub エミュレーター・Cloud Tasks エミュレーターを起動
 docker-compose up -d
 ```
 
@@ -83,6 +83,7 @@ Kibanaは http://localhost:5601 でアクセスできます。
   - [ ] firestore
   - [x] elasticsearch
   - [x] Google Cloud Pub/Sub（[packages/pubsub](packages/pubsub)）
+  - [x] Google Cloud Tasks（[packages/cloud-tasks](packages/cloud-tasks)）
   - [ ] Prisma
   - [ ] effect-ts
   - [x] lint, formatter
