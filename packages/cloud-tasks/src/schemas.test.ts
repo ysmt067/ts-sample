@@ -17,7 +17,7 @@ describe('ペイロード', () => {
 			decodePayload(WelcomeMailPayloadSchema, JSON.stringify(welcome)),
 		).toEqual({ ok: true, payload: welcome });
 
-		const reminder = createProfileReminderPayload(user.id);
+		const reminder = createProfileReminderPayload(user);
 		expect(
 			decodePayload(ProfileReminderPayloadSchema, JSON.stringify(reminder)),
 		).toEqual({ ok: true, payload: reminder });
